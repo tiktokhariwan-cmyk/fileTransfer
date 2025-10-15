@@ -1,0 +1,52 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dateiübertragung</title>
+<style>
+body {font-family: Arial, sans-serif; background: #f5f5f5; display: flex; justify-content: center; align-items: center; height: 100vh;}
+.upload-container {background: #fff; padding: 30px; border-radius: 10px; box-shadow: 0 0 15px rgba(0,0,0,0.1); text-align: center; width: 400px;}
+h1 {margin-bottom: 20px;}
+input[type="file"] {margin: 20px 0;}
+button {background: #007BFF; color: #fff; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-size: 16px;}
+button:hover {background: #0056b3;}
+.progress-bar {width: 100%; background: #e0e0e0; border-radius: 5px; overflow: hidden; margin-top: 20px; display: none;}
+.progress-bar div {height: 20px; width: 0%; background: #28a745; transition: width 0.3s;}
+.status {margin-top: 10px;}
+</style>
+</head>
+<body>
+<div class="upload-container">
+<h1>Datei hochladen</h1>
+<input type="file" id="fileInput"><br>
+<button onclick="uploadFile()">Hochladen</button>
+<div class="progress-bar" id="progressBar"><div></div></div>
+<div class="status" id="status"></div>
+</div>
+<script>
+function uploadFile() {
+const fileInput = document.getElementById('fileInput');
+const file = fileInput.files[0];
+if (!file) { alert('Bitte wähle eine Datei aus.'); return; }
+const formData = new FormData();
+formData.append('file', file);
+const xhr = new XMLHttpRequest();
+xhr.open('POST', '/upload', true);
+xhr.upload.onprogress = function(e) {
+const percent = (e.loaded / e.total) * 100;
+const progressBar = document.getElementById('progressBar');
+progressBar.style.display = 'block';
+progressBar.firstElementChild.style.width = percent + '%';
+document.getElementById('status').innerText = `Hochgeladen: ${Math.round(percent)}%`;
+};
+xhr.onload = function() {
+if (xhr.status === 200) { document.getElementById('status').innerText = 'Datei erfolgreich hochgeladen!'; } 
+else { document.getElementById('status').innerText = 'Fehler beim Hochladen.'; }
+};
+xhr.send(formData);
+}
+</script>
+</body>
+</html>
